@@ -1,0 +1,22 @@
+name: Compilar VozTrap
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DVOZTRAP_BUILD_TESTS=OFF
+      - name: Compilar VST3
+        run: cmake --build build --config Release --target VozTrap_VST3
+      - name: Subir plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: VozTrap-VST3-${{ matrix.os }}
+          path: build/VozTrap_artefacts/Release/VST3/
